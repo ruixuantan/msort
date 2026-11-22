@@ -119,11 +119,9 @@ pub const Output = struct {
             .{ self.s.tmp_dir, run },
         );
         defer self.gpa.free(tmp_file_name);
-        var writer = (try Dir.cwd().createFile(
-            self.io,
-            tmp_file_name,
-            .{},
-        )).writer(self.io, self.buffer);
+        const file = try Dir.cwd().createFile(self.io, tmp_file_name, .{});
+        defer file.close(self.io);
+        var writer = file.writer(self.io, self.buffer);
         if (self.s.unique) {
             try self.write_unique_lines(&writer, line_table);
         } else {
